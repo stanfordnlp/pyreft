@@ -143,7 +143,7 @@ class ReftTrainer(Trainer):
         if cf_outputs is None:
             output = base_outputs # in case of lora only training
 
-        return (output, output) if return_outputs else output.loss
+        return (output.loss, output) if return_outputs else output.loss
 
 class ReftTrainerForCausalLM(ReftTrainer):
     def get_train_dataloader(self) -> DataLoader:
@@ -168,7 +168,8 @@ class ReftTrainerForSequenceClassification(ReftTrainer):
         self,
         intervenable: pv.IntervenableModel,
         inputs,
-        return_outputs=False
+        return_outputs=False,
+        num_items_in_batch=None,
     ):
         # run intervened forward pass
         unit_locations = None
