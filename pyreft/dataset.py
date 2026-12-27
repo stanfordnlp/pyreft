@@ -242,12 +242,8 @@ class ReftDataset(Dataset):
 
         # subspaces
         if "subspaces" in data_item:
-            num_interventions = kwargs["num_interventions"]
-            share_weights = kwargs["share_weights"] if "share_weights" in kwargs else False
-            if share_weights:
-                num_interventions = num_interventions // 2
-            # we now assume each task has a constant subspaces
-            _subspaces = [data_item["subspaces"]] * num_interventions
+            # Shared weights combine positions within each intervention.
+            _subspaces = [data_item["subspaces"]] * len(intervention_locations)
             result["subspaces"] = _subspaces
 
         return result
@@ -320,12 +316,8 @@ class ReftRawDataset(Dataset):
             result["intervention_locations"][-1] = (torch.IntTensor(result["intervention_locations"][-1]) + 1).tolist()
             result["attention_mask"].append((result["input_ids"][-1] != tokenizer.pad_token_id).int())
             if "subspaces" in data_item:
-                num_interventions = kwargs["num_interventions"]
-                share_weights = kwargs["share_weights"] if "share_weights" in kwargs else False
-                if share_weights:
-                    num_interventions = num_interventions // 2
-                # we now assume each task has a constant subspaces
-                _subspaces = [data_item["subspaces"]] * num_interventions
+                # Shared weights combine positions within each intervention.
+                _subspaces = [data_item["subspaces"]] * len(intervention_locations)
                 result["subspaces"].append(_subspaces)
         
         self.input_ids = result["input_ids"]
